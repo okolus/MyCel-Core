@@ -1,0 +1,66 @@
+#pragma once
+
+#include "mmio/flash_g0x1.hpp"
+#include "peripherals/NvicVector.hpp"
+#include "interrupt_handling/Interrupt.hpp"
+#include "Rcc.hpp"
+
+namespace mycel::peripherals
+{
+	struct Flash
+	{
+		Flash() = delete;
+		
+		using mmio_t = mmio::flash_g0x1::Flash;
+		using nvicVector = NvicVector<3>;
+		
+		using Borf_lev = mmio_t::Borf_lev;
+		using Borr_lev = mmio_t::Borr_lev;
+		using Latency = mmio_t::Latency;
+		using Nrst_mode = mmio_t::Nrst_mode;
+		using Rdp = mmio_t::Rdp;
+		
+		static __attribute__((always_inline)) inline mmio_t& registers() noexcept
+		{
+			return *reinterpret_cast<mmio_t*>(0x40022000);
+		}
+		
+		static constexpr __attribute__((always_inline)) inline SimpleSignal& interrupt() noexcept
+		{
+			return Interrupt::getInstance<nvicVector>();
+		}
+		
+		static __attribute__((always_inline)) inline void enableClk() noexcept
+		{
+			Rcc::registers().flashen().set();
+		}
+		static __attribute__((always_inline)) inline void disableClk() noexcept
+		{
+			Rcc::registers().flashen().clear();
+		}
+		static __attribute__((always_inline)) inline bool isClkEnabled() noexcept
+		{
+			return Rcc::registers().flashen().isSet();
+		}
+
+		static __attribute__((always_inline)) inline void enableSleepClk() noexcept
+		{
+			Rcc::registers().flashsmen().set();
+		}
+		static __attribute__((always_inline)) inline void disableSleepClk() noexcept
+		{
+			Rcc::registers().flashsmen().clear();
+		}
+		static __attribute__((always_inline)) inline bool isSleepClkEnabled() noexcept
+		{
+			return Rcc::registers().flashsmen().isSet();
+		}
+		
+		static __attribute__((always_inline)) inline void reset() noexcept
+		{
+			Rcc::registers().flashrst().set();
+			Rcc::registers().flashrst().clear();
+		}
+	};
+
+} //namespace mycel::peripherals
