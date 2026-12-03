@@ -26,3 +26,8 @@ add_library(MyCel)
 
 target_include_directories(MyCel PUBLIC ${MyCel_Include_Dirs})
 target_sources(MyCel PRIVATE ${MyCel_Src})
+
+# Get the config file from outside the library
+target_link_libraries(MyCel
+    PRIVATE mycel_config
+)
