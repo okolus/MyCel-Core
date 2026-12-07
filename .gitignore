@@ -1,0 +1,10 @@
+build/
+_build/
+buildRelease/
+AGENTS.md
+.project
+.cproject
+.settings/
+.clangd
+
+
